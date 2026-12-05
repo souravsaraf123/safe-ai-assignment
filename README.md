@@ -152,6 +152,7 @@ Copy them to real env files during setup. Real env files are ignored by git.
 - `npm run db:migrate` - Run database migrations
 - `npm run db:studio` - Open Drizzle Studio
 - `npm run seedDatabase` - Push schema changes and seed initial data
+- `npm test` - Run the service usage API tests against the configured Postgres database. Start Postgres and seed the dataset first.
 
 ### UI
 
