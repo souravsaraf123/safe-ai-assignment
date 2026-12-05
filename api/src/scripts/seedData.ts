@@ -38,7 +38,7 @@ async function main()
 		region: item.region,
 		requests: getNonNegativeInteger(item.requests),
 		errors: getNonNegativeInteger(item.errors),
-		p95Ms: getNonNegativeInteger(item.p95_ms),
+		p95Ms: item.p95_ms === null ? null : getNonNegativeInteger(item.p95_ms),
 		costUsd: getCostUsdString(item.cost_usd),
 	}));
 

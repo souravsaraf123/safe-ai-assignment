@@ -1,5 +1,6 @@
 import type { ServiceUsageFilters as Filters } from '@api/shared/zod/serviceUsage.schema';
 import { type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
+import { ServiceUsageName } from '@/components/ServiceUsageName';
 import type { ServiceUsage } from '@api/shared/dbTypes';
 import { capitalize, lowerCase } from 'lodash-es';
 import { Button } from '@/components/ui/button';
@@ -58,11 +59,13 @@ function MultiSelectFilter({
 	options,
 	selected,
 	onApply,
+	showServiceIcons = false,
 }: {
 	label: string;
 	options: Option[];
 	selected: string[];
 	onApply: (values: string[]) => void;
+	showServiceIcons?: boolean;
 })
 {
 	const [search, setSearch] = useState('');
@@ -102,7 +105,7 @@ function MultiSelectFilter({
 									setDraft(current => (checked ? [...current, option.value] : current.filter(value => value !== option.value)));
 								}}
 							/>
-							{option.label}
+							{showServiceIcons ? <ServiceUsageName service={option.value} /> : option.label}
 						</label>
 					))}
 					{visibleOptions.length === 0 && <p className="text-muted-foreground px-2 text-sm">No matches</p>}
@@ -210,7 +213,13 @@ export function ServiceUsageFilters({ rows, filters, onChange }: { rows: Service
 	return (
 		<section aria-label="Service usage filters" className="bg-muted/30 mb-6 flex flex-wrap items-end gap-4 rounded-lg border p-4">
 			<DateRangeFilter minDate={minDate} maxDate={maxDate} selected={filters.date} onApply={date => onChange({ ...filters, date })} />
-			<MultiSelectFilter label="Services" options={services} selected={filters.service} onApply={service => onChange({ ...filters, service })} />
+			<MultiSelectFilter
+				label="Services"
+				options={services}
+				selected={filters.service}
+				onApply={service => onChange({ ...filters, service })}
+				showServiceIcons
+			/>
 			<MultiSelectFilter label="Regions" options={regions} selected={filters.region} onApply={region => onChange({ ...filters, region })} />
 		</section>
 	);

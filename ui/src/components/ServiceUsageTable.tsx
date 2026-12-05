@@ -1,21 +1,61 @@
-import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronsUpDown, CircleCheck, CircleAlert, TriangleAlert } from 'lucide-react';
+import { ServiceUsageName } from '@/components/ServiceUsageName';
 import type { ServiceUsage } from '@api/shared/dbTypes';
-import { capitalize, lowerCase } from 'lodash-es';
+import { type ReactNode, useState } from 'react';
 import { format, parseISO } from 'date-fns';
-import { useState } from 'react';
 
 const numberFormat = new Intl.NumberFormat('en-US');
 const costFormat = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const percentFormat = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 2 });
+
+const severityStyles = {
+	low: { icon: CircleCheck, color: 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-300', label: 'Low' },
+	elevated: { icon: TriangleAlert, color: 'bg-amber-500/15 text-amber-800 dark:text-amber-300', label: 'Elevated' },
+	high: { icon: CircleAlert, color: 'bg-red-500/10 text-red-800 dark:text-red-300', label: 'High' },
+};
+
+function SeverityValue({ value, severity, context }: { value: number; severity: keyof typeof severityStyles; context: string })
+{
+	const { icon: Icon, color, label } = severityStyles[severity];
+
+	return (
+		<span className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-medium ${color}`} title={`${label} · ${context}`}>
+			<Icon className="size-3.5" aria-hidden="true" />
+			{numberFormat.format(value)}
+			<span className="sr-only">
+				, {label.toLowerCase()} ({context})
+			</span>
+		</span>
+	);
+}
+
+function renderErrors({ errors, requests }: ServiceUsage)
+{
+	if (errors == null) return '-';
+	if (!requests) return numberFormat.format(errors);
+
+	const rate = errors / requests;
+	const severity = rate < 0.003 ? 'low' : rate < 0.01 ? 'elevated' : 'high';
+	return <SeverityValue value={errors} severity={severity} context={`${percentFormat.format(rate)} error rate`} />;
+}
+
+function renderLatency({ p95Ms }: ServiceUsage)
+{
+	if (p95Ms == null) return '-';
+
+	const severity = p95Ms < 150 ? 'low' : p95Ms < 400 ? 'elevated' : 'high';
+	return <SeverityValue value={p95Ms} severity={severity} context="P95 latency" />;
+}
 
 const columns = [
 	{ key: 'date', label: 'Date', value: (row: ServiceUsage) => (row.date == null ? '-' : format(parseISO(row.date), 'MMM d, yyyy')) },
-	{ key: 'service', label: 'Service', value: (row: ServiceUsage) => (row.service == null ? '-' : capitalize(lowerCase(row.service))) },
+	{ key: 'service', label: 'Service', value: (row: ServiceUsage) => (row.service == null ? '-' : <ServiceUsageName service={row.service} />) },
 	{ key: 'region', label: 'Region', value: (row: ServiceUsage) => row.region ?? '-' },
 	{ key: 'requests', label: 'Requests', value: (row: ServiceUsage) => (row.requests == null ? '-' : numberFormat.format(row.requests)), numeric: true },
-	{ key: 'errors', label: 'Errors', value: (row: ServiceUsage) => (row.errors == null ? '-' : numberFormat.format(row.errors)), numeric: true },
-	{ key: 'p95Ms', label: 'P95 latency (ms)', value: (row: ServiceUsage) => (row.p95Ms == null ? '-' : numberFormat.format(row.p95Ms)), numeric: true },
+	{ key: 'errors', label: 'Errors', value: renderErrors, numeric: true },
+	{ key: 'p95Ms', label: 'P95 latency (ms)', value: renderLatency, numeric: true },
 	{ key: 'costUsd', label: 'Cost (USD)', value: (row: ServiceUsage) => (row.costUsd == null ? '-' : costFormat.format(Number(row.costUsd))), numeric: true },
-] satisfies { key: keyof ServiceUsage; label: string; value: (row: ServiceUsage) => string; numeric?: boolean }[];
+] satisfies { key: keyof ServiceUsage; label: string; value: (row: ServiceUsage) => ReactNode; numeric?: boolean }[];
 
 type Column = (typeof columns)[number];
 type Sort = { column: Column; direction: 'ascending' | 'descending' };

@@ -1,4 +1,5 @@
 import type { ServiceUsageFilters as Filters } from '@api/shared/zod/serviceUsage.schema';
+import { ServiceUsageSummary } from '@/components/ServiceUsageSummary';
 import { ServiceUsageFilters } from '@/components/ServiceUsageFilters';
 import { ServiceUsageTable } from '@/components/ServiceUsageTable';
 import { createFileRoute } from '@tanstack/react-router';
@@ -60,6 +61,7 @@ function ServiceUsagePage()
 				</div>
 			)}
 			<div aria-busy={updating} hidden={isFiltered && !results.data}>
+				<ServiceUsageSummary rows={rows} />
 				<ServiceUsageTable rows={rows} />
 			</div>
 		</main>
