@@ -6,7 +6,7 @@ A simple full-stack starter with a **React** frontend, a **Hono** API, and a **P
 
 - `api` - Hono backend API, Drizzle ORM, PostgreSQL
 - `ui` - React frontend, Vite, TanStack Router, Tailwind CSS, shadcn/ui
-- `docker-compose.yml` - Local Postgres database for development
+- `api/docker-compose.yml` - Local Postgres database for development
 
 ## Prerequisites
 
@@ -31,13 +31,15 @@ cd basic-ai-chat
 
 ### 2. Start Postgres
 
-From the project root:
+From the project root, enter `api/`, copy the example settings if `.env` does not exist, and start Postgres:
 
 ```bash
+cd api
+test -f .env || cp .env.example .env
 docker compose up -d
 ```
 
-This starts a Postgres container on `localhost:6432` and stores its data in a Docker volume.
+Compose automatically loads `.env` when run from `api/`. It publishes Postgres on local loopback using `DB_PORT` and stores its data in a Docker volume. Use `DB_HOST=localhost` for the API running on your machine.
 
 The default local database credentials are:
 
@@ -49,12 +51,10 @@ DB_NAME=test1
 
 ### 3. Start the API
 
-In one terminal:
+In the same terminal, from `api/`:
 
 ```bash
-cd api
 npm install
-cp .env.example .env
 npm run seedDatabase
 npm start
 ```
@@ -91,16 +91,11 @@ This keeps the beginner workflow easy to debug. You get normal Node/Vite hot rel
 
 ## Daily Development
 
-After the first setup, start the database from the project root:
-
-```bash
-docker compose up -d
-```
-
-Then start the API:
+After the first setup, start the database and API from `api/`:
 
 ```bash
 cd api
+docker compose up -d
 npm start
 ```
 
@@ -111,7 +106,7 @@ cd ui
 npm start
 ```
 
-To stop Postgres:
+To stop Postgres, run this from `api/`:
 
 ```bash
 docker compose down
@@ -123,7 +118,7 @@ To stop Postgres and delete the local database data:
 docker compose down -v
 ```
 
-Use `docker compose down -v` after changing Postgres user, password, or database name. A plain `docker compose down` stops the container but keeps the existing database volume.
+Postgres uses `DB_USER`, `DB_PASSWORD`, and `DB_NAME` to initialize an empty volume. If you change these settings for an existing volume, update the database directly to preserve its data. Use `down -v` only when you intend to delete the local database and initialize it again.
 
 ## Environment Files
 

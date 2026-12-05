@@ -2,6 +2,6 @@
 
 set -euo pipefail
 
-npm run db:push
+npm run db push -- --force
 
-npx tsx src/scripts/seedUsers.ts
+npx tsx src/scripts/seedData.ts

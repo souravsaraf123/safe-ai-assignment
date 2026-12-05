@@ -1,0 +1,55 @@
+Playing with the data :
+
+1. null value in column "p95_ms"
+2. On seeding the data in my postgres table via the script `src/scripts/seedUsers.ts` ,I got the following message: 
+"Service Usage Table seeded successfully with 241 rows."
+As soon as i read this , i realized there is some error in the data.
+I ran this query : 
+select date, count(*) from service_usage su group by su."date";
+I saw that the date '2026-10-12' has 9 rows, then i realized that i need to add a unique constraint on (date + service) column pair.
+Then i added the unique constraint and updated my seeding script to add the onConflictDoNothing clause.
+Now when i run the seeding script, i get the following message:
+"Service Usage Table seeded successfully with 240 rows."
+
+Now again i analysed the data and i saw that th cost is having negative values.
+I realized all these columns should have non-negative values.
+I updated my seeding script to handle this.
+
+Another anomaly i found by running this query : 
+select su.service, su.region, count(*) from service_usage su group by 1 , 2;
+I expected 8 rows coz we have 8 services , but found 9 rows and one of them had service name = 'Payments-API'
+Then i ran this query : 
+select su.service, count(*) from service_usage su group by 1;
+I understood that from the results : 
+reports	30
+media-resize	30
+ledger	30
+auth-api	30
+payments-api	30
+web-gateway	29
+search	30
+Payments-API	1
+notifications	30
+
+I figured out that the service name 'Payments-API' is actually 'web-gateway' and there is a typing mistake in the data.
+So, i updated my seeding script to handle this by doing a surgical update on the data.
+
+Now my data was cleaner in my DB :
+select su.service, su.region, count(*) from service_usage su group by 1,2 order by 2,1;
+notifications	ap-south-1	30
+payments-api	ap-south-1	30
+web-gateway	ap-south-1	30
+ledger	ap-south-1	30
+auth-api	ap-south-1	30
+search	ap-southeast-1	30
+reports	eu-west-1	30
+media-resize	us-east-1	30
+
+-------------------------------------------------------------------------
+
+Final Anomalies :
+
+1. Duplicate record. The payments-api row for October 12 appears twice. This gives the file 241 rows instead of 240.
+2. Missing latency. p95_ms is missing for media-resize on October 5 and auth-api on October 15.
+3. Negative cost. search has a cost of -130.28 USD on October 9.
+4. Wrong service name. On October 19, Payments-API appears alongside payments-api, and web-gateway is missing. The Payments-API row appears to belong to web-gateway.
