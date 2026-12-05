@@ -49,8 +49,12 @@ async function main()
 			target: [serviceUsageTable.date, serviceUsageTable.service],
 		});
 	console.log(`Service Usage Table seeded successfully with ${result.rowCount} rows`);
-
-	await closeDb();
 }
 
-main().catch(console.error);
+main()
+	.finally(closeDb)
+	.catch(error =>
+	{
+		console.error(error);
+		process.exitCode = 1;
+	});

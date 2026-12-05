@@ -22,6 +22,16 @@ This repo includes `.nvmrc` files in `api` and `ui` with `v24`, so tools like `n
 
 ## Quick Start
 
+From the project root, run:
+
+```bash
+./run.sh
+```
+
+The script creates missing environment files, installs dependencies, starts Postgres, prepares and seeds the database, and opens the UI in your browser. Press Ctrl+C to stop the API and UI. Postgres stays running in Docker.
+
+### Manual setup
+
 ### 1. Clone the Repository
 
 ```bash
