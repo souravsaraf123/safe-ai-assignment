@@ -1,168 +1,42 @@
-# Basic AI Chat
+# Safe AI Take Home Assignment
 
-A simple full-stack starter with a **React** frontend, a **Hono** API, and a **Postgres** database. Postgres runs in Docker so you do not need to install it directly on your machine.
-
-## Project Structure
-
-- `api` - Hono backend API, Drizzle ORM, PostgreSQL
-- `ui` - React frontend, Vite, TanStack Router, Tailwind CSS, shadcn/ui
-- `api/docker-compose.yml` - Local Postgres database for development
-
-## Prerequisites
-
-Install these once:
-
-- [Node.js](https://nodejs.org/) 24 LTS
-- npm
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) or Docker Engine with Docker Compose
-
-You do not need to install Postgres locally.
-
-This repo includes `.nvmrc` files in `api` and `ui` with `v24`, so tools like `nvm` and `fnm` can switch Node versions automatically when you enter those folders.
-
-## Quick Start
-
-From the project root, run:
-
-```bash
-./run.sh
-```
-
-The script creates missing environment files, installs dependencies, starts Postgres, prepares and seeds the database, and opens the UI in your browser. Press Ctrl+C to stop the API and UI. Postgres stays running in Docker.
-
-### Manual setup
-
-### 1. Clone the Repository
+## 1. Clone the Repository
 
 ```bash
 git clone https://github.com/souravsaraf123/basic-ai-chat.git
 cd basic-ai-chat
 ```
 
-### 2. Start Postgres
+## 2. Start the Web App
 
-From the project root, enter `api/`, copy the example settings if `.env` does not exist, and start Postgres:
-
-```bash
-cd api
-test -f .env || cp .env.example .env
-docker compose up -d
-```
-
-Compose automatically loads `.env` when run from `api/`. It publishes Postgres on local loopback using `DB_PORT` and stores its data in a Docker volume. Use `DB_HOST=localhost` for the API running on your machine.
-
-The default local database credentials are:
-
-```env
-DB_USER=postgres
-DB_PASSWORD=password
-DB_NAME=test1
-```
-
-### 3. Start the API
-
-In the same terminal, from `api/`:
+With Node.js 24, npm, curl, and Docker with Compose available, run:
 
 ```bash
-npm install
-npm run seedDatabase
-npm start
+./run.sh
 ```
 
-The API runs at `http://localhost:3000`.
+The script creates missing environment files, installs dependencies, starts Postgres, seeds the dataset, and opens the app at `http://127.0.0.1:5173`. Press Ctrl+C to stop the API and UI. Postgres stays running for the tests.
 
-### 4. Start the UI
+## 3. Run Tests
 
-In a second terminal:
+After `./run.sh` has seeded Postgres, run this from the repository root:
 
 ```bash
-cd ui
-npm install
-cp .env.start.example .env.start
-npm start
+./test.sh
 ```
 
-The UI runs at `http://localhost:5173`.
+The API tests cover invalid filters, an empty result, 30 rows for one service, and six rows for three services over two dates.
 
-## Mental Model
+## Final Anomalies
 
-Yes, during local development you still have two app servers:
+The [final data notes](anomalies%20in%20the%20data.txt) identify four anomalies in [service-usage.json](service-usage.json).
 
-- The API server: `http://localhost:3000`
-- The UI dev server: `http://localhost:5173`
+- **Duplicate record** — The October 12 `payments-api` row appears twice, bringing the source file to 241 rows instead of 240.
+- **Missing latency** — `p95_ms` is null for `media-resize` on October 5 and `auth-api` on October 15.
+- **Negative cost** — `search` has a cost of −$130.28 on October 9.
+- **Mislabeled service** — On October 19, `Payments-API` appears alongside `payments-api`, and `web-gateway` is missing. The seed script treats the mislabeled row as `web-gateway`.
 
-Docker is only running the database:
-
-```text
-Browser -> Vite UI -> Hono API -> Docker Postgres
-```
-
-This keeps the beginner workflow easy to debug. You get normal Node/Vite hot reload locally, while Docker removes the need to install and manage Postgres on your machine.
-
-## Daily Development
-
-After the first setup, start the database and API from `api/`:
-
-```bash
-cd api
-docker compose up -d
-npm start
-```
-
-And start the UI in another terminal:
-
-```bash
-cd ui
-npm start
-```
-
-To stop Postgres, run this from `api/`:
-
-```bash
-docker compose down
-```
-
-To stop Postgres and delete the local database data:
-
-```bash
-docker compose down -v
-```
-
-Postgres uses `DB_USER`, `DB_PASSWORD`, and `DB_NAME` to initialize an empty volume. If you change these settings for an existing volume, update the database directly to preserve its data. Use `down -v` only when you intend to delete the local database and initialize it again.
-
-## Environment Files
-
-The repository includes safe example files:
-
-- `api/.env.example`
-- `ui/.env.start.example`
-
-Copy them to real env files during setup. Real env files are ignored by git.
-
-## Available Scripts
-
-### API
-
-- `npm start` - Start the API server in watch mode
-- `npm run compile` - Type-check the TypeScript code
-- `npm run format` - Format code using Prettier
-- `npm run test` - Run tests
-- `npm run db:push` - Push the Drizzle schema to the database
-- `npm run db:generate` - Generate database migrations
-- `npm run db:migrate` - Run database migrations
-- `npm run db:studio` - Open Drizzle Studio
-- `npm run seedDatabase` - Push schema changes and seed initial data
-- `npm test` - Run the service usage API tests against the configured Postgres database. Start Postgres and seed the dataset first.
-
-### UI
-
-- `npm start` - Start the Vite development server
-- `npm run build` - Build for production
-- `npm run preview` - Preview the production build
-- `npm run compile` - Type-check the TypeScript code
-- `npm run format` - Format code using Prettier
-
-## What's Included
+## Tech Stack
 
 - Type-safe API client wiring between React and Hono
 - Drizzle ORM with PostgreSQL
@@ -172,9 +46,10 @@ Copy them to real env files during setup. Real env files are ignored by git.
 - API request logging, CORS, compression, and rate limiting
 - Hot reload for API and UI development
 
-## Full Docker Later
+## Project Structure
 
-This setup intentionally Dockerizes only Postgres. A full Docker Compose stack for Postgres, API, and UI can be added later for demos or deployment-like local testing, but it adds more moving parts for day-to-day development.
+- [`api/`](api/) contains the Hono API and database code. Run `npm start` from `api/` to start the server at `http://localhost:3000` by default.
+- [`ui/`](ui/) contains the React frontend. Run `npm start` from `ui/` to start the Vite dev server at `http://localhost:5173` by default.
 
 ## License
 
