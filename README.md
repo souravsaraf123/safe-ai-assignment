@@ -61,8 +61,6 @@ npm start
 
 The API runs at `http://localhost:3000`.
 
-Before using AI chat features, replace `AI_API_KEY=replace_with_your_ai_api_key` in `api/.env` with a real key.
-
 ### 4. Start the UI
 
 In a second terminal:

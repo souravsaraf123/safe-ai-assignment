@@ -1,1 +1,1 @@
-export const EMAIL = 'john.doe@example.com';
+// export const TIMEZONE = 'Asia/Kolkata';
