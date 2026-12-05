@@ -10,7 +10,7 @@ export const app = new Hono();
 // Middlewares
 app.use('*', compress());
 app.use('*', logger());
-app.use('*', cors());
+app.use('*', cors({ allowMethods: ['GET', 'HEAD', 'PUT', 'POST', 'DELETE', 'PATCH', 'QUERY'] }));
 
 // Apply the rate limiting middleware to all requests (200 requests per minute per IP)
 app.use(
