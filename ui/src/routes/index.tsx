@@ -1,18 +1,8 @@
-import { NewConversation } from '@/components/NewConversation';
-import { createFileRoute } from '@tanstack/react-router';
-import { Sidebar } from '@/components/Sidebar';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/')({
-	component: () =>
+	beforeLoad: () =>
 	{
-		return (
-			<div className="bg-background grid h-screen grid-cols-1 md:grid-cols-[280px_1fr]">
-				{/* Sidebar */}
-				<Sidebar />
-
-				{/* Main Content */}
-				<NewConversation />
-			</div>
-		);
+		throw redirect({ to: '/serviceUsage', replace: true });
 	},
 });

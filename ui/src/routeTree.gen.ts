@@ -9,49 +9,55 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ServiceUsageRouteImport } from './routes/serviceUsage'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ConversationConversationIdRouteImport } from './routes/conversation.$conversationId'
 
+const ServiceUsageRoute = ServiceUsageRouteImport.update({
+  id: '/serviceUsage',
+  path: '/serviceUsage',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ConversationConversationIdRoute =
-  ConversationConversationIdRouteImport.update({
-    id: '/conversation/$conversationId',
-    path: '/conversation/$conversationId',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/conversation/$conversationId': typeof ConversationConversationIdRoute
+  '/serviceUsage': typeof ServiceUsageRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/conversation/$conversationId': typeof ConversationConversationIdRoute
+  '/serviceUsage': typeof ServiceUsageRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/conversation/$conversationId': typeof ConversationConversationIdRoute
+  '/serviceUsage': typeof ServiceUsageRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/conversation/$conversationId'
+  fullPaths: '/' | '/serviceUsage'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/conversation/$conversationId'
-  id: '__root__' | '/' | '/conversation/$conversationId'
+  to: '/' | '/serviceUsage'
+  id: '__root__' | '/' | '/serviceUsage'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  ConversationConversationIdRoute: typeof ConversationConversationIdRoute
+  ServiceUsageRoute: typeof ServiceUsageRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/serviceUsage': {
+      id: '/serviceUsage'
+      path: '/serviceUsage'
+      fullPath: '/serviceUsage'
+      preLoaderRoute: typeof ServiceUsageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -59,19 +65,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/conversation/$conversationId': {
-      id: '/conversation/$conversationId'
-      path: '/conversation/$conversationId'
-      fullPath: '/conversation/$conversationId'
-      preLoaderRoute: typeof ConversationConversationIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  ConversationConversationIdRoute: ConversationConversationIdRoute,
+  ServiceUsageRoute: ServiceUsageRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
