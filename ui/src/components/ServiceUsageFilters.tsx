@@ -41,7 +41,7 @@ function useFilterPanel()
 	return { panel, close };
 }
 
-function FilterPanel({ label, panel, children, width = 'w-36' }: { label: string; panel: Ref<HTMLDetailsElement>; children: ReactNode; width?: string })
+function FilterPanel({ label, panel, children, width = 'w-48' }: { label: string; panel: Ref<HTMLDetailsElement>; children: ReactNode; width?: string })
 {
 	return (
 		<details ref={panel} className={`relative max-w-full ${width}`}>
@@ -202,7 +202,17 @@ function DateRangeFilter({
 	);
 }
 
-export function ServiceUsageFilters({ rows, filters, onChange }: { rows: ServiceUsage[]; filters: Filters; onChange: (filters: Filters) => void })
+export function ServiceUsageFilters({
+	rows,
+	matchingCount,
+	filters,
+	onChange,
+}: {
+	rows: ServiceUsage[];
+	matchingCount: number | null;
+	filters: Filters;
+	onChange: (filters: Filters) => void;
+})
 {
 	const dates = rows.map(row => row.date).sort();
 	const minDate = dates[0];
@@ -211,16 +221,22 @@ export function ServiceUsageFilters({ rows, filters, onChange }: { rows: Service
 	const regions = [...new Set(rows.map(row => row.region))].sort().map(value => ({ value, label: value }));
 
 	return (
-		<section aria-label="Service usage filters" className="bg-muted/30 mb-6 flex flex-wrap items-end gap-4 rounded-lg border p-4">
-			<DateRangeFilter minDate={minDate} maxDate={maxDate} selected={filters.date} onApply={date => onChange({ ...filters, date })} />
-			<MultiSelectFilter
-				label="Services"
-				options={services}
-				selected={filters.service}
-				onApply={service => onChange({ ...filters, service })}
-				showServiceIcons
-			/>
-			<MultiSelectFilter label="Regions" options={regions} selected={filters.region} onApply={region => onChange({ ...filters, region })} />
+		<section aria-label="Service usage filters" className="bg-muted/30 mb-6 flex flex-wrap items-center justify-between gap-4 rounded-lg border p-4">
+			<span aria-live="polite" className="text-foreground text-base font-semibold whitespace-nowrap tabular-nums">
+				Showing {matchingCount?.toLocaleString('en-US') ?? '–'} / {rows.length.toLocaleString('en-US')} rows
+			</span>
+			<div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-4">
+				<span className="text-sm font-semibold">Filters:</span>
+				<DateRangeFilter minDate={minDate} maxDate={maxDate} selected={filters.date} onApply={date => onChange({ ...filters, date })} />
+				<MultiSelectFilter
+					label="Services"
+					options={services}
+					selected={filters.service}
+					onApply={service => onChange({ ...filters, service })}
+					showServiceIcons
+				/>
+				<MultiSelectFilter label="Regions" options={regions} selected={filters.region} onApply={region => onChange({ ...filters, region })} />
+			</div>
 		</section>
 	);
 }
